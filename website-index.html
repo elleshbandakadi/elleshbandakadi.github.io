@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Ellesh Bandakadi — Software Development Engineer at Amazon building the trust layer for enterprise AI agents: MCP tool registries, policy authorization, workload identity, and audit." />
+    <link rel="icon" href="data:," />
+    <title>Ellesh Bandakadi — Building the trust layer for enterprise AI agents</title>
+    <style>
+      :root {
+        --bg: #0a0e13;
+        --bg-2: #0d1219;
+        --panel: #111822;
+        --panel-2: #141d2a;
+        --line: #223044;
+        --line-soft: #1a2536;
+        --text: #e8eef6;
+        --muted: #9fb0c3;
+        --faint: #6e8199;
+        --accent: #3fd0c9;
+        --accent-dim: #1d4a4d;
+        --amber: #f2b04e;
+        --radius: 16px;
+        --max: 1120px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(900px 480px at 85% -80px, rgba(63, 208, 201, 0.10), transparent 60%),
+          radial-gradient(700px 420px at -10% 320px, rgba(242, 176, 78, 0.05), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 17px;
+        line-height: 1.75;
+        letter-spacing: 0.01em;
+        word-spacing: 0.02em;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection { background: rgba(63, 208, 201, 0.35); }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; text-underline-offset: 3px; }
+      a:focus-visible, button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+      .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+      .mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+
+      /* ---------- nav ---------- */
+      nav {
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(10, 14, 19, 0.86);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .nav-inner {
+        max-width: var(--max); margin: 0 auto; padding: 0 24px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        min-height: 60px;
+      }
+      .nav-name { color: var(--text); font-weight: 600; font-size: 16px; letter-spacing: 0.01em; padding: 10px 0; }
+      .nav-name:hover { text-decoration: none; color: var(--accent); }
+      .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+      .nav-links a {
+        color: var(--muted); font-size: 15px; font-weight: 500;
+        padding: 10px 12px; min-height: 40px; display: inline-flex; align-items: center;
+      }
+      .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+      /* ---------- hero ---------- */
+      header.hero { padding: 84px 0 72px; }
+      .hero-grid {
+        display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 56px; align-items: center;
+      }
+      .eyebrow {
+        font-family: ui-monospace, monospace; font-size: 13.5px; color: var(--accent);
+        letter-spacing: 0.04em; margin: 0 0 18px;
+      }
+      h1 {
+        font-size: clamp(34px, 4.6vw, 52px); line-height: 1.18; font-weight: 700;
+        letter-spacing: -0.01em; margin: 0 0 26px;
+      }
+      h1 .accent { color: var(--accent); }
+      .hero-sub { color: var(--muted); font-size: 17.5px; line-height: 1.85; margin: 0 0 18px; max-width: 32em; }
+      .hero-sub:last-of-type { margin-bottom: 34px; }
+      .hero-sub strong { color: var(--text); font-weight: 600; }
+      .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 48px; padding: 12px 22px; overflow-wrap: anywhere; border-radius: 10px;
+        font-size: 15.5px; font-weight: 600; border: 1px solid var(--line);
+        color: var(--text); background: var(--panel);
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .btn:hover { text-decoration: none; border-color: var(--accent); background: var(--panel-2); }
+      .btn-primary { background: var(--accent); border-color: var(--accent); color: #06231f; }
+      .btn-primary:hover { background: #5adcd5; border-color: #5adcd5; color: #06231f; }
+      .btn svg { width: 17px; height: 17px; flex: none; }
+
+      /* trust-layer diagram */
+      .diagram {
+        background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 26px 26px 20px;
+      }
+      .diagram-title {
+        font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--faint);
+        letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 16px;
+      }
+      .flow { display: flex; flex-direction: column; gap: 0; }
+      .node {
+        border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2);
+        padding: 14px 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      }
+      .node b { font-size: 15px; font-weight: 600; }
+      .node span { font-size: 13px; color: var(--muted); text-align: right; }
+      .node.gate { border-color: var(--accent-dim); background: rgba(63, 208, 201, 0.07); }
+      .node.gate b { color: var(--accent); }
+      .arrow {
+        align-self: center; width: 2px; height: 20px; position: relative;
+        background: linear-gradient(180deg, var(--line), var(--accent-dim));
+      }
+      .arrow::after {
+        content: ""; position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%);
+        border: 5px solid transparent; border-top-color: var(--accent); border-bottom: 0;
+      }
+      .diagram-note { font-size: 14px; color: var(--faint); margin: 18px 2px 2px; line-height: 1.75; }
+
+      /* ---------- proof strip ---------- */
+      .proof {
+        display: grid; grid-template-columns: repeat(4, 1fr);
+        border: 1px solid var(--line-soft); border-radius: var(--radius);
+        background: rgba(17, 24, 34, 0.55); overflow: hidden; margin-bottom: 8px;
+      }
+      .proof div { padding: 26px 26px; }
+      .proof div + div { border-left: 1px solid var(--line-soft); }
+      .proof b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+      .proof span { font-size: 14px; color: var(--muted); line-height: 1.65; display: block; margin-top: 6px; }
+
+      /* ---------- sections ---------- */
+      section { padding: 88px 0 8px; }
+      .section-head { margin-bottom: 42px; max-width: 44em; }
+      .section-head .mono { font-size: 13px; color: var(--accent); letter-spacing: 0.05em; }
+      h2 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.25; letter-spacing: -0.01em; margin: 12px 0 14px; font-weight: 700; }
+      .section-head p { color: var(--muted); margin: 0; font-size: 17px; line-height: 1.8; }
+
+      /* ---------- work cards ---------- */
+      .work-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+      .card {
+        background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius);
+        padding: 32px 32px 28px; display: flex; flex-direction: column;
+        transition: border-color 0.15s ease;
+      }
+      .card:hover { border-color: var(--line); }
+      .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+      .card-kind { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--faint); letter-spacing: 0.05em; text-transform: uppercase; }
+      .badge {
+        font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+        color: var(--amber); border: 1px solid rgba(242, 176, 78, 0.45); background: rgba(242, 176, 78, 0.08);
+      }
+      .card h3 { font-size: 21px; line-height: 1.35; margin: 0 0 14px; font-weight: 650; letter-spacing: -0.01em; }
+      .card p { color: var(--muted); margin: 0 0 20px; font-size: 16px; line-height: 1.8; }
+      .card ul { margin: 0 0 18px; padding: 0; list-style: none; }
+      .card ul li {
+        color: var(--muted); font-size: 15.5px; line-height: 1.75;
+        padding: 8px 0 8px 22px; position: relative;
+      }
+      .card ul li::before {
+        content: ""; position: absolute; left: 2px; top: 18px;
+        width: 7px; height: 7px; border-radius: 2px; background: var(--accent-dim);
+        box-shadow: inset 0 0 0 1.5px var(--accent);
+      }
+      .card ul li strong { color: var(--text); font-weight: 600; }
+      .tags { display: flex; flex-wrap: wrap; gap: 9px; margin-top: auto; }
+      .tag {
+        font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted);
+        border: 1px solid var(--line-soft); border-radius: 999px; padding: 4px 10px; background: var(--bg-2);
+      }
+      .card-link { margin-top: 20px; overflow-wrap: anywhere; line-height: 1.6; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+      .card-note { font-size: 13px; color: var(--faint); margin: 14px 0 0; font-style: italic; }
+
+      /* ---------- focus ---------- */
+      .focus-list { border-top: 1px solid var(--line-soft); }
+      .focus-row {
+        display: grid; grid-template-columns: 300px 1fr; gap: 28px;
+        padding: 34px 4px; border-bottom: 1px solid var(--line-soft); align-items: start;
+      }
+      .focus-row h3 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -0.01em; }
+      .focus-row h3 .num { font-family: ui-monospace, monospace; font-size: 13px; color: var(--accent); display: block; margin-bottom: 5px; font-weight: 500; }
+      .focus-row p { margin: 0; color: var(--muted); font-size: 16.5px; line-height: 1.85; }
+      .focus-row p strong { color: var(--text); font-weight: 600; }
+
+      /* ---------- principles ---------- */
+      .principles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+      .principle { padding: 4px 2px 0; }
+      .principle .mono { font-size: 13px; color: var(--amber); }
+      .principle h3 { font-size: 17.5px; margin: 8px 0 7px; font-weight: 650; line-height: 1.3; }
+      .principle p { color: var(--muted); font-size: 15.5px; margin: 0; line-height: 1.8; }
+
+      /* ---------- background ---------- */
+      .bg-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+      .panel { background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 32px; }
+      .panel h3 { margin: 0 0 18px; font-size: 17px; font-weight: 650; }
+      .trajectory { list-style: none; margin: 0; padding: 0; }
+      .trajectory li { position: relative; padding: 0 0 30px 28px; }
+      .trajectory li:last-child { padding-bottom: 2px; }
+      .trajectory li::before {
+        content: ""; position: absolute; left: 5px; top: 8px; bottom: -4px; width: 1px; background: var(--line);
+      }
+      .trajectory li:last-child::before { display: none; }
+      .trajectory li::after {
+        content: ""; position: absolute; left: 0; top: 6px; width: 11px; height: 11px;
+        border-radius: 50%; background: var(--bg); border: 2px solid var(--accent);
+      }
+      .trajectory b { display: block; font-size: 16.5px; font-weight: 650; }
+      .trajectory .when { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--accent); }
+      .trajectory p { margin: 8px 0 0; color: var(--muted); font-size: 15.5px; line-height: 1.8; }
+      .cred { list-style: none; margin: 0; padding: 0; }
+      .cred li { padding: 18px 0; border-bottom: 1px solid var(--line-soft); }
+      .cred li:first-child { padding-top: 0; }
+      .cred li:last-child { border-bottom: 0; padding-bottom: 0; }
+      .cred b { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+      .cred span { font-size: 13.5px; color: var(--muted); }
+
+      /* ---------- contact / footer ---------- */
+      .contact {
+        margin: 72px 0 0; border: 1px solid var(--line); border-radius: 20px;
+        background: linear-gradient(135deg, rgba(63, 208, 201, 0.10), rgba(17, 24, 34, 0.4) 55%);
+        padding: 44px 40px;
+      }
+      .contact h2 { margin-top: 0; }
+      .contact p { color: var(--muted); max-width: 36em; margin: 0 0 30px; line-height: 1.85; }
+      .email-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+      .copy-btn {
+        font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+        min-height: 46px; padding: 10px 18px; border-radius: 10px;
+        background: transparent; color: var(--text); border: 1px solid var(--line);
+      }
+      .copy-btn:hover { border-color: var(--accent); }
+      footer {
+        margin-top: 56px; border-top: 1px solid var(--line-soft);
+        padding: 26px 0 40px; color: var(--faint); font-size: 14px;
+        display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      }
+      footer a { color: var(--muted); padding: 8px 4px; display: inline-block; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+
+      /* ---------- responsive ---------- */
+      @media (max-width: 900px) {
+        .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+        header.hero { padding: 48px 0 40px; }
+        .proof { grid-template-columns: 1fr 1fr; }
+        .proof div:nth-child(3) { border-left: 0; }
+        .proof div:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+        .principles { grid-template-columns: 1fr 1fr; }
+        .bg-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 680px) {
+        body { font-size: 16px; }
+        .wrap, .nav-inner { padding: 0 20px; }
+        header.hero { padding: 44px 0 48px; }
+        h1 { font-size: 34px; line-height: 1.22; }
+        .hero-sub { font-size: 16.5px; line-height: 1.85; }
+        .proof { grid-template-columns: 1fr; }
+        .proof div { padding: 22px 24px; }
+        .proof div + div { border-left: 0; border-top: 1px solid var(--line-soft); }
+        .card, .panel { padding: 26px 24px; }
+        .diagram { padding: 24px 20px 18px; }
+        .nav-inner { gap: 8px; }
+        .nav-name { font-size: 15px; white-space: nowrap; }
+        .nav-links { flex-wrap: nowrap; gap: 0; }
+        .nav-links a { padding: 10px 7px; font-size: 14px; white-space: nowrap; }
+        .nav-links a:nth-child(3) { display: none; }
+        .work-grid { grid-template-columns: 1fr; }
+        .focus-row { grid-template-columns: 1fr; gap: 8px; padding: 22px 2px; }
+        .principles { grid-template-columns: 1fr; gap: 24px; }
+        .contact { padding: 32px 24px; }
+        .node { flex-direction: column; gap: 1px; }
+        .node span { text-align: left; }
+        section { padding-top: 64px; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Page">
+      <div class="nav-inner">
+        <a class="nav-name" href="#top">Ellesh Bandakadi</a>
+        <div class="nav-links">
+          <a href="#work">Work</a>
+          <a href="#focus">Focus</a>
+          <a href="#background">Background</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="wrap" id="top">
+      <header class="hero">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">SDE @ Amazon · Dallas, Texas</p>
+            <h1>Building the <span class="accent">trust layer</span> for enterprise AI agents.</h1>
+            <p class="hero-sub">
+              I'm <strong>Ellesh Bandakadi</strong>, a software development engineer at Amazon since 2020.
+              I build the governed registry that decides which tools an AI agent may discover and invoke —
+              <strong>MCP gateways, Cedar-based access policies, workload identity, and audit</strong> —
+              on AWS Bedrock AgentCore across multi-account environments.
+            </p>
+            <p class="hero-sub">
+              Behind that: 12+ years of Java, distributed systems, and quality
+              engineering leadership.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="https://github.com/elleshbandakadi" target="_blank" rel="noopener">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+                GitHub
+              </a>
+              <a class="btn" href="https://www.linkedin.com/in/elleshb" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>
+                LinkedIn
+              </a>
+              <a class="btn" href="mailto:elleshbandakadi@gmail.com">elleshbandakadi@gmail.com</a>
+            </div>
+          </div>
+
+          <div class="diagram" role="img" aria-label="Diagram: an AI agent requests a tool through a policy and identity gate and an MCP gateway, reaching only approved tools, with every invocation written to an audit log.">
+            <p class="diagram-title">How an agent earns a tool call</p>
+            <div class="flow" aria-hidden="true">
+              <div class="node"><b>AI agent</b><span>requests a tool</span></div>
+              <div class="arrow"></div>
+              <div class="node gate"><b>Policy + identity gate</b><span>Cedar policies · workload identity</span></div>
+              <div class="arrow"></div>
+              <div class="node"><b>MCP gateway</b><span>discovery from the registry</span></div>
+              <div class="arrow"></div>
+              <div class="node"><b>Approved tools only</b><span>everything else is unreachable</span></div>
+            </div>
+            <p class="diagram-note">Every invocation is authorized before it runs and recorded after — so agent behavior stays inspectable, not just plausible.</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="proof" aria-label="At a glance">
+        <div><b>12+ years</b><span>Java, distributed systems &amp; quality engineering</span></div>
+        <div><b>Amazon since 2020</b><span>Enterprise agent &amp; tool registry platform</span></div>
+        <div><b>MCP · Cedar · Identity</b><span>Tool governance, policy authorization, audit</span></div>
+        <div><b>Dallas, Texas</b><span>Master's, St. Cloud State University</span></div>
+      </div>
+
+      <section id="work">
+        <div class="section-head reveal">
+          <span class="mono">01 — SELECTED WORK</span>
+          <h2>Systems that decide what agents are allowed to do</h2>
+          <p>Platform work at Amazon, a clean-room open-source version of the same problem, and the distributed-systems and verification foundations underneath both.</p>
+        </div>
+
+        <div class="work-grid">
+          <article class="card reveal">
+            <div class="card-top">
+              <span class="card-kind">Amazon · Platform</span>
+            </div>
+            <h3>Enterprise Agent &amp; Tool Registry</h3>
+            <p>
+              The governed catalog behind enterprise AI agents on AWS Bedrock AgentCore: agents discover
+              tools through MCP gateways, and every invocation is checked against policy and workload
+              identity before it runs.
+            </p>
+            <ul>
+              <li><strong>MCP gateways &amp; registry records</strong> for governed tool discovery</li>
+              <li><strong>Cedar-based access policies</strong> deciding who — and which workload — may invoke what</li>
+              <li><strong>Workload identity</strong> so authorization follows the calling service, not a shared secret</li>
+              <li><strong>Infrastructure-as-code</strong> across multi-account AWS environments</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">Bedrock AgentCore</span><span class="tag">MCP</span><span class="tag">Cedar</span><span class="tag">AWS</span><span class="tag">IaC</span>
+            </div>
+            <p class="card-note">Described in general terms; no proprietary details.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <span class="card-kind">Open source · Clean-room</span>
+              <span class="badge">In progress</span>
+            </div>
+            <h3>MCP Guard Registry</h3>
+            <p>
+              A from-scratch, public take on tool governance for MCP: if agents are going to call tools,
+              the registry itself has to be trustworthy — signed, gated, and auditable end to end.
+            </p>
+            <ul>
+              <li><strong>Signed tool manifests</strong> so a tool's identity and capabilities can't be quietly swapped</li>
+              <li><strong>Policy gates &amp; approval flows</strong> before a tool becomes callable</li>
+              <li><strong>Hash-chained audit log</strong> that makes tampering evident</li>
+              <li><strong>Adversarial evals</strong> probing tool poisoning and policy bypass</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">MCP</span><span class="tag">Policy</span><span class="tag">Audit</span><span class="tag">Evals</span>
+            </div>
+            <a class="card-link" href="https://github.com/elleshbandakadi/mcp-guard-registry" target="_blank" rel="noopener">github.com/elleshbandakadi/mcp-guard-registry →</a>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <span class="card-kind">Distributed systems</span>
+            </div>
+            <h3>Storage, Index &amp; Query at Scale</h3>
+            <p>
+              Fault-tolerant storage, indexing, and query systems built for large-scale data volumes —
+              the kind of backend where availability is a design property, not an operational hope.
+            </p>
+            <ul>
+              <li><strong>Fault tolerance</strong> designed in: replication, recovery, and graceful degradation</li>
+              <li><strong>Highly available AWS services</strong> relied on by multiple engineering teams</li>
+              <li>Trade-offs weighed explicitly — consistency, latency, and cost against each other</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">Distributed systems</span><span class="tag">Storage</span><span class="tag">AWS</span><span class="tag">Java</span>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-top">
+              <span class="card-kind">Verification</span>
+            </div>
+            <h3>Test Frameworks &amp; CI/CD</h3>
+            <p>
+              Automated test frameworks and CI/CD pipelines for distributed systems — the discipline that
+              now shapes how I think about verifying agents: don't trust the demo, test the failure modes.
+            </p>
+            <ul>
+              <li><strong>Automated frameworks</strong> that make distributed behavior testable, repeatably</li>
+              <li><strong>CI/CD pipelines</strong> gating changes on evidence, not optimism</li>
+              <li><strong>Quality engineering leadership</strong> across teams and releases</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">Test frameworks</span><span class="tag">CI/CD</span><span class="tag">Evals mindset</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="focus">
+        <div class="section-head reveal">
+          <span class="mono">02 — FOCUS AREAS</span>
+          <h2>Where I go deep</h2>
+        </div>
+        <div class="focus-list">
+          <div class="focus-row reveal">
+            <h3><span class="num">01</span>Agent &amp; tool governance</h3>
+            <p><strong>MCP registries and gateways, policy-based authorization, workload identity, and audit.</strong> The control plane that turns "an agent with tools" into a system an enterprise can actually approve — discovery, permission, and accountability in one place.</p>
+          </div>
+          <div class="focus-row reveal">
+            <h3><span class="num">02</span>Distributed systems &amp; AWS</h3>
+            <p><strong>Fault-tolerant storage, index, and query systems; highly available services; multi-account AWS with infrastructure-as-code.</strong> Designing for failure and scale first, then keeping the operational surface boring.</p>
+          </div>
+          <div class="focus-row reveal">
+            <h3><span class="num">03</span>Verification &amp; evals for agents</h3>
+            <p><strong>Adversarial testing of tool use</strong> — poisoning, policy bypass, identity confusion — carried over from years of building test frameworks for distributed systems. Agents need evidence, not vibes.</p>
+          </div>
+          <div class="focus-row reveal">
+            <h3><span class="num">04</span>Java &amp; TypeScript</h3>
+            <p><strong>12+ years of Java</strong> across platform and backend systems, with TypeScript where the tooling and agent ecosystem lives. Boring where it should be, precise where it counts.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="principles">
+        <div class="section-head reveal">
+          <span class="mono">03 — HOW I THINK ABOUT AGENT SYSTEMS</span>
+          <h2>Trust is a systems property</h2>
+        </div>
+        <div class="principles">
+          <div class="principle reveal">
+            <span class="mono">P.01</span>
+            <h3>Identity before access</h3>
+            <p>An agent that can't prove which workload it is shouldn't reach a tool at all. Authorization starts with identity, not with a prompt.</p>
+          </div>
+          <div class="principle reveal">
+            <span class="mono">P.02</span>
+            <h3>Policy at invocation time</h3>
+            <p>Approving a tool once isn't enough. Every call is checked against current policy — permissions change, and the gate has to notice.</p>
+          </div>
+          <div class="principle reveal">
+            <span class="mono">P.03</span>
+            <h3>Audit everything</h3>
+            <p>If an agent did it, there should be a record that can't be quietly rewritten. Accountability is what makes autonomy acceptable.</p>
+          </div>
+          <div class="principle reveal">
+            <span class="mono">P.04</span>
+            <h3>Verify adversarially</h3>
+            <p>Tool descriptions are untrusted input. Test poisoning and bypass the way you'd test any other attack surface — before someone else does.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="background">
+        <div class="section-head reveal">
+          <span class="mono">04 — BACKGROUND</span>
+          <h2>The path here</h2>
+        </div>
+        <div class="bg-grid">
+          <div class="panel reveal">
+            <h3>Trajectory</h3>
+            <ul class="trajectory">
+              <li>
+                <span class="when">2020 — PRESENT</span>
+                <b>Software Development Engineer, Amazon</b>
+                <p>Enterprise agent and tool registry on AWS Bedrock AgentCore — MCP gateways, Cedar-based policies, workload identity, and tool discovery across multi-account AWS. Dallas, Texas.</p>
+              </li>
+              <li>
+                <span class="when">FOUNDATIONS</span>
+                <b>Distributed storage, index &amp; query systems</b>
+                <p>Fault-tolerant systems for large-scale data volumes and highly available AWS services used by multiple engineering teams.</p>
+              </li>
+              <li>
+                <span class="when">THROUGHOUT</span>
+                <b>Quality engineering leadership</b>
+                <p>Automated test frameworks and CI/CD for distributed systems — 12+ years of Java and verification discipline underneath the platform work.</p>
+              </li>
+            </ul>
+          </div>
+          <div class="panel reveal">
+            <h3>Education &amp; certifications</h3>
+            <ul class="cred">
+              <li>
+                <b>Master's — Engineering / Industrial Management</b>
+                <span>St. Cloud State University</span>
+              </li>
+              <li>
+                <b>AWS Certified AI Practitioner</b>
+                <span>Amazon Web Services</span>
+              </li>
+              <li>
+                <b>Oracle Certified Java Developer</b>
+                <span>Oracle</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="contact reveal" id="contact">
+        <h2>Let's talk agent infrastructure</h2>
+        <p>
+          I'm interested in the hard part of the agent stack: registries, policy, identity, audit, and
+          evals — the layer that decides whether agents can be trusted with real tools. If that's your
+          problem too, I'd like to hear about it.
+        </p>
+        <div class="email-row">
+          <a class="btn btn-primary" href="mailto:elleshbandakadi@gmail.com">elleshbandakadi@gmail.com</a>
+          <button class="copy-btn" id="copy-email" type="button">Copy email</button>
+          <a class="btn" href="https://www.linkedin.com/in/elleshb" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn" href="https://github.com/elleshbandakadi" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+
+      <footer>
+        <span>© <span id="year">2026</span> Ellesh Bandakadi · Dallas, Texas</span>
+        <span>
+          <a href="https://github.com/elleshbandakadi" target="_blank" rel="noopener">GitHub</a> ·
+          <a href="https://www.linkedin.com/in/elleshb" target="_blank" rel="noopener">LinkedIn</a> ·
+          <a href="mailto:elleshbandakadi@gmail.com">Email</a>
+        </span>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        document.getElementById("year").textContent = new Date().getFullYear();
+
+        var copyBtn = document.getElementById("copy-email");
+        copyBtn.addEventListener("click", function () {
+          var email = "elleshbandakadi@gmail.com";
+          function done() {
+            copyBtn.textContent = "Copied ✓";
+            setTimeout(function () { copyBtn.textContent = "Copy email"; }, 2000);
+          }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = email;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "absolute";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            if (ok) { done(); }
+            else { copyBtn.textContent = email; }
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(email).then(done, fallback);
+          } else {
+            fallback();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
